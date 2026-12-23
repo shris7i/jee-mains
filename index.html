@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE Main 2021 (16 Mar Shift 2) - CBT Mock Test</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX for crisp mathematical formatting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+      user-select: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* NTA Palette Shapes */
+    .nta-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .nta-btn:active {
+      transform: scale(0.95);
+    }
+    .status-not-visited {
+      background-color: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.375rem;
+    }
+    .status-not-answered {
+      background-color: #ef4444;
+      color: #ffffff;
+      border-radius: 0.375rem 0.375rem 1rem 1rem;
+    }
+    .status-answered {
+      background-color: #22c55e;
+      color: #ffffff;
+      border-radius: 1rem 1rem 0.375rem 0.375rem;
+    }
+    .status-marked {
+      background-color: #7c3aed;
+      color: #ffffff;
+      border-radius: 9999px;
+    }
+    .status-answered-marked {
+      background-color: #7c3aed;
+      color: #ffffff;
+      border-radius: 9999px;
+    }
+    .status-answered-marked::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 10px;
+      height: 10px;
+      background-color: #22c55e;
+      border: 2px solid #ffffff;
+      border-radius: 9999px;
+    }
+    .active-question-ring {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.55);
+    }
+    .option-card {
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .option-card.selected {
+      background-color: #eff6ff;
+      border-color: #2563eb;
+    }
+    .question-text {
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-slate-800">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between shadow-md z-20 shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="bg-blue-600 text-white font-bold text-xs px-2.5 py-1 rounded tracking-wider uppercase hidden sm:inline-block">
+        NTA CBT
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold leading-tight">JEE Main 2021 (16 Mar Shift 2)</h1>
+        <p class="text-[11px] text-slate-300 hidden sm:block">75 Evaluable (20 MCQ + any 5 Numerical/Subject) &bull; Max: 300 &bull; (+4, -1, 0)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-2 sm:space-x-4">
+      <!-- Secondary Sample Report Preview Button (hidden once submitted) -->
+      <button id="sample-report-btn" onclick="openSampleReport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer hidden md:inline-block">
+        Preview Sample Report
+      </button>
+
+      <!-- Live 3-Hour Countdown Timer -->
+      <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5">
+        <span class="text-xs text-slate-400 mr-2 hidden md:inline">Time Left:</span>
+        <span id="timer-display" class="font-mono font-bold text-base sm:text-lg tracking-wider text-emerald-400">03:00:00</span>
+      </div>
+
+      <!-- Submit Test Button -->
+      <button id="header-submit-btn" onclick="openSubmitModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-lg shadow transition cursor-pointer">
+        Submit Test
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN EXAM VIEW ==================== -->
+  <div id="exam-container" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT / CENTER COLUMN -->
+    <div class="flex-1 flex flex-col bg-white overflow-hidden">
+
+      <!-- Subject Tabs Bar -->
+      <div class="bg-slate-100 border-b border-slate-200 px-3 py-2 flex items-center justify-between shrink-0 overflow-x-auto">
+        <div class="flex space-x-2" id="subject-tabs">
+          <button onclick="switchSubject('Physics')" data-subject="Physics" class="subject-tab px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer bg-blue-600 text-white shadow-sm">
+            Physics (Q1–Q30)
+          </button>
+          <button onclick="switchSubject('Chemistry')" data-subject="Chemistry" class="subject-tab px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">
+            Chemistry (Q31–Q60)
+          </button>
+          <button onclick="switchSubject('Mathematics')" data-subject="Mathematics" class="subject-tab px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">
+            Mathematics (Q61–Q90)
+          </button>
+        </div>
+
+        <button onclick="toggleMobilePalette()" class="lg:hidden ml-2 bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-md shrink-0">
+          Palette
+        </button>
+      </div>
+
+      <!-- Question Scrollable Area -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6" id="question-scroll-area">
+        <div class="flex flex-wrap items-center justify-between border-b border-slate-200 pb-3 mb-4 gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-number-badge" class="bg-blue-100 text-blue-800 font-bold text-sm px-3 py-1 rounded-md">
+              Question 1
+            </span>
+            <span id="q-type-badge" class="bg-slate-100 text-slate-600 text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200">
+              Section A • Single Choice MCQ
+            </span>
+            <span id="q-topic-badge" class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-2.5 py-1 rounded-md border border-indigo-200">
+              Topic
+            </span>
+            <span id="section-b-counter-badge" class="hidden bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-md border border-amber-300">
+              Section B Quota: 0 / 5
+            </span>
+          </div>
+          <div class="text-xs font-medium text-slate-500 flex items-center space-x-2">
+            <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">+4</span>
+            <span class="text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">-1</span>
+            <span class="text-slate-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">0</span>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <div id="question-text" class="question-text text-slate-800 text-sm sm:text-base leading-relaxed mb-5">
+          Loading question...
+        </div>
+
+        <!-- Optional Diagram Area -->
+        <div id="question-diagram" class="mb-5 hidden flex justify-center bg-slate-50 border border-slate-200 rounded-lg p-4 overflow-x-auto">
+        </div>
+
+        <!-- MCQ Options Area -->
+        <div id="mcq-options-container" class="space-y-3 max-w-3xl"></div>
+
+        <!-- Numerical Input Area -->
+        <div id="numerical-input-container" class="hidden max-w-md mt-4">
+          <div id="section-b-lock-banner" class="hidden mb-3 bg-rose-50 border border-rose-300 text-rose-800 rounded-xl p-3 text-xs font-medium">
+            <strong>Section B Quota Reached (5 / 5):</strong> You have already saved 5 numerical responses in this subject. This question is locked. Clear one of your 5 saved Section B answers to unlock this question.
+          </div>
+
+          <label for="numerical-answer" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">
+            Enter your numerical answer:
+          </label>
+          <input
+            type="text"
+            id="numerical-answer"
+            placeholder="e.g. 12 or -113"
+            class="w-full px-4 py-3 text-lg font-mono font-semibold border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 bg-white shadow-inner mb-3 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+          />
+          <!-- On-Screen Numeric Keypad -->
+          <div id="numeric-keypad" class="grid grid-cols-4 gap-2 bg-slate-100 p-3 rounded-xl border border-slate-200">
+            <button type="button" onclick="keypadPress('7')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">7</button>
+            <button type="button" onclick="keypadPress('8')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">8</button>
+            <button type="button" onclick="keypadPress('9')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">9</button>
+            <button type="button" onclick="keypadPress('BKSP')" class="keypad-btn bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg py-2.5 font-semibold text-amber-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">⌫</button>
+
+            <button type="button" onclick="keypadPress('4')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">4</button>
+            <button type="button" onclick="keypadPress('5')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">5</button>
+            <button type="button" onclick="keypadPress('6')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">6</button>
+            <button type="button" onclick="keypadPress('-')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-bold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">−</button>
+
+            <button type="button" onclick="keypadPress('1')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">1</button>
+            <button type="button" onclick="keypadPress('2')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">2</button>
+            <button type="button" onclick="keypadPress('3')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">3</button>
+            <button type="button" onclick="keypadPress('.')" class="keypad-btn bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-bold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">.</button>
+
+            <button type="button" onclick="keypadPress('0')" class="keypad-btn col-span-2 bg-white hover:bg-slate-50 active:bg-slate-200 border border-slate-300 rounded-lg py-2.5 font-semibold text-slate-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">0</button>
+            <button type="button" onclick="keypadPress('CLR')" class="keypad-btn col-span-2 bg-rose-100 hover:bg-rose-200 border border-rose-300 rounded-lg py-2.5 font-semibold text-rose-800 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Clear</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Click <strong>Save &amp; Next</strong> to record your response (max 5 Section B per subject).</p>
+        </div>
+      </div>
+
+      <!-- Bottom Action Buttons Bar -->
+      <div class="bg-slate-50 border-t border-slate-200 px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap gap-2">
+          <button id="save-next-btn" onclick="saveAndNext()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            Save &amp; Next
+          </button>
+          <button onclick="clearResponse()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-lg shadow-sm transition cursor-pointer">
+            Clear Response
+          </button>
+          <button id="review-next-btn" onclick="markForReviewAndNext()" class="bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-lg shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            Mark for Review &amp; Next
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="prevQuestion()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg shadow-sm transition cursor-pointer">
+            &larr; Previous
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR: Question Palette -->
+    <aside id="palette-sidebar" class="hidden lg:flex flex-col w-80 xl:w-96 bg-slate-50 border-l border-slate-200 shrink-0 overflow-hidden z-30">
+      <div class="bg-slate-200/70 px-4 py-2.5 flex items-center justify-between border-b border-slate-200">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-full bg-slate-700 text-white flex items-center justify-center font-bold text-xs">
+            JM
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-800">Candidate</div>
+            <div id="palette-quota-text" class="text-[10px] font-semibold text-amber-700">Sec B Quota: 0 / 5</div>
+          </div>
+        </div>
+        <button onclick="toggleMobilePalette()" class="lg:hidden text-slate-600 hover:text-slate-900 font-bold text-lg px-2">&times;</button>
+      </div>
+
+      <!-- Status Legend & Live Counts -->
+      <div class="p-3 border-b border-slate-200 bg-white">
+        <div class="grid grid-cols-2 gap-x-2 gap-y-2 text-[11px] font-medium text-slate-700">
+          <div class="flex items-center space-x-2">
+            <span id="count-not-visited" class="nta-btn status-not-visited w-7 h-6 text-xs shrink-0">0</span>
+            <span>Not Visited</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span id="count-not-answered" class="nta-btn status-not-answered w-7 h-6 text-xs shrink-0">0</span>
+            <span>Not Answered</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span id="count-answered" class="nta-btn status-answered w-7 h-6 text-xs shrink-0">0</span>
+            <span>Answered</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span id="count-marked" class="nta-btn status-marked w-7 h-6 text-xs shrink-0">0</span>
+            <span>Marked</span>
+          </div>
+          <div class="col-span-2 flex items-center space-x-2">
+            <span id="count-answered-marked" class="nta-btn status-answered-marked w-7 h-6 text-xs shrink-0">0</span>
+            <span>Answered &amp; Marked for Review</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-blue-700 text-white px-4 py-2 text-xs font-bold uppercase tracking-wider flex justify-between items-center">
+        <span id="palette-subject-title">Physics</span>
+        <span class="font-normal opacity-90">Q1–Q90</span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3">
+        <div id="palette-grid" class="grid grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <div class="p-3 bg-white border-t border-slate-200">
+        <button onclick="openSubmitModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 rounded-lg shadow transition cursor-pointer">
+          Submit Test
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== SUBMIT CONFIRMATION MODAL ==================== -->
+  <div id="submit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4">
+        <h3 class="text-base font-bold">Submit Examination?</h3>
+        <p class="text-xs text-slate-300 mt-0.5">Review your attempt summary before final submission.</p>
+      </div>
+      <div class="p-5">
+        <div class="grid grid-cols-3 gap-3 text-center mb-5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div id="modal-answered" class="text-xl font-bold text-emerald-700">0</div>
+            <div class="text-[11px] font-medium text-emerald-800">Answered</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <div id="modal-unanswered" class="text-xl font-bold text-rose-700">0</div>
+            <div class="text-[11px] font-medium text-rose-800">Unanswered</div>
+          </div>
+          <div class="bg-violet-50 border border-violet-200 rounded-xl p-3">
+            <div id="modal-marked" class="text-xl font-bold text-violet-700">0</div>
+            <div class="text-[11px] font-medium text-violet-800">Marked</div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 mb-5">
+          Marking: +4 correct, -1 wrong, 0 skipped. <strong>No answer key or correct option letters will be revealed.</strong> You will receive your score, Correct/Incorrect/Skipped breakdown, topic analysis, and AI Video Solutions.
+        </p>
+        <div class="flex justify-end space-x-3">
+          <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 cursor-pointer">
+            Resume Test
+          </button>
+          <button onclick="submitTest(false)" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow cursor-pointer">
+            Confirm &amp; Submit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== POST-SUBMISSION REPORT & AI VIDEO SOLUTIONS ==================== -->
+  <div id="results-container" class="hidden flex-1 overflow-y-auto bg-slate-100 p-4 sm:p-8">
+    <div class="max-w-5xl mx-auto space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <!-- Banner -->
+        <div class="bg-gradient-to-r from-slate-900 to-blue-900 text-white p-6 sm:p-8 text-center">
+          <span id="auto-submit-badge" class="hidden inline-block bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+            Time Up &bull; Auto-Submitted
+          </span>
+          <span id="sample-report-badge" class="hidden inline-block bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+            Sample Preview Report
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">Test Scorecard &amp; Diagnostics</h2>
+          <p class="text-slate-300 text-sm mt-1">JEE Main 2021 (16 Mar Shift 2)</p>
+
+          <div class="mt-6 inline-flex flex-col items-center bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-8 py-4">
+            <span class="text-xs uppercase tracking-widest text-blue-200 font-semibold">Total Score</span>
+            <div class="flex items-baseline space-x-1 mt-1">
+              <span id="result-total-score" class="text-5xl sm:text-6xl font-extrabold text-white">0</span>
+              <span class="text-xl text-blue-200 font-medium">/ 300</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall Quick Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-200 border-b border-slate-200 bg-slate-50">
+          <div class="p-4 text-center">
+            <div id="res-total-attempted" class="text-2xl font-bold text-slate-800">0 / 75</div>
+            <div class="text-xs font-medium text-slate-500 uppercase mt-0.5">Attempted</div>
+          </div>
+          <div class="p-4 text-center">
+            <div id="res-total-correct" class="text-2xl font-bold text-emerald-600">0</div>
+            <div class="text-xs font-medium text-slate-500 uppercase mt-0.5">Correct (+4)</div>
+          </div>
+          <div class="p-4 text-center">
+            <div id="res-total-incorrect" class="text-2xl font-bold text-rose-600">0</div>
+            <div class="text-xs font-medium text-slate-500 uppercase mt-0.5">Incorrect (-1)</div>
+          </div>
+          <div class="p-4 text-center">
+            <div id="res-total-skipped" class="text-2xl font-bold text-slate-500">0</div>
+            <div class="text-xs font-medium text-slate-500 uppercase mt-0.5">Skipped (0)</div>
+          </div>
+        </div>
+
+        <!-- Subject-wise Breakdown Table -->
+        <div class="p-6">
+          <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Subject-Wise Performance</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-slate-600 text-xs uppercase font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Subject</th>
+                  <th class="px-4 py-3 text-center">Attempted</th>
+                  <th class="px-4 py-3 text-center">Correct</th>
+                  <th class="px-4 py-3 text-center">Incorrect</th>
+                  <th class="px-4 py-3 text-center">Skipped</th>
+                  <th class="px-4 py-3 text-right">Marks (/100)</th>
+                </tr>
+              </thead>
+              <tbody id="subject-breakdown-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
+            <strong>Privacy &amp; Exam Integrity:</strong> The answer key and correct option letters are strictly hidden. Use the Topic Analysis and AI Video Solutions below to review concepts.
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic-Wise Strength & Weakness Analysis -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Topic-Wise Analysis (Correct vs. Incorrect)</h3>
+            <p class="text-xs text-slate-500">Click any question chip to launch its AI Video Solution walkthrough.</p>
+          </div>
+          <div class="flex space-x-2" id="topic-filter-tabs">
+            <button onclick="renderTopicAnalysis('All')" data-tfilter="All" class="tfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">All</button>
+            <button onclick="renderTopicAnalysis('Physics')" data-tfilter="Physics" class="tfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Physics</button>
+            <button onclick="renderTopicAnalysis('Chemistry')" data-tfilter="Chemistry" class="tfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Chemistry</button>
+            <button onclick="renderTopicAnalysis('Mathematics')" data-tfilter="Mathematics" class="tfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Mathematics</button>
+          </div>
+        </div>
+        <div id="topic-analysis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- AI Video Solutions Browser -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">AI Video Solutions (Q1–Q90)</h3>
+            <p class="text-xs text-slate-500">Interactive whiteboard slides + AI voiceover narration for every question.</p>
+          </div>
+          <div class="flex space-x-2" id="video-subj-tabs">
+            <button onclick="renderVideoGrid('Physics')" data-vsubj="Physics" class="vsubj-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer">Physics</button>
+            <button onclick="renderVideoGrid('Chemistry')" data-vsubj="Chemistry" class="vsubj-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Chemistry</button>
+            <button onclick="renderVideoGrid('Mathematics')" data-vsubj="Mathematics" class="vsubj-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Mathematics</button>
+          </div>
+        </div>
+        <div id="video-solutions-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <div class="flex justify-center pb-6">
+        <button onclick="location.reload()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-6 py-2.5 rounded-lg shadow transition cursor-pointer">
+          Retake Full CBT Test
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI VIDEO SOLUTION PLAYER MODAL ==================== -->
+  <div id="video-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs hidden items-center justify-center z-50 p-3 sm:p-6">
+    <div class="bg-slate-900 text-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-700">
+      <div class="px-5 py-3.5 bg-slate-800 flex items-center justify-between border-b border-slate-700">
+        <div>
+          <span id="video-modal-title" class="text-sm sm:text-base font-bold">Q1 • AI Video Solution</span>
+          <span id="video-modal-topic" class="ml-2 text-xs bg-blue-600/30 text-blue-300 px-2 py-0.5 rounded-full">Topic</span>
+        </div>
+        <button onclick="closeVideoModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Animated Whiteboard Canvas -->
+      <div class="p-4 bg-slate-950">
+        <canvas id="whiteboard-canvas" class="w-full h-64 sm:h-72 rounded-xl bg-slate-900 border border-slate-800 block"></canvas>
+
+        <!-- Scrubber & Controls -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center space-x-2">
+            <button id="video-play-btn" onclick="toggleVideoPlay()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
+              Play
+            </button>
+            <button onclick="stepVideoSlide(-1)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer">
+              Prev Step
+            </button>
+            <button onclick="stepVideoSlide(1)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer">
+              Next Step
+            </button>
+          </div>
+          <div class="flex items-center space-x-3 flex-1 max-w-xs">
+            <span id="video-step-label" class="text-xs font-mono text-slate-300 whitespace-nowrap">Step 1 / 3</span>
+            <input id="video-scrubber" type="range" min="0" max="2" value="0" oninput="jumpVideoSlide(Number(this.value))" class="w-full accent-blue-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Transcript Box -->
+        <div class="mt-3 bg-slate-800/70 border border-slate-700 rounded-xl p-3">
+          <div class="text-[10px] uppercase tracking-wider text-blue-300 font-bold mb-1">AI Voiceover Transcript</div>
+          <p id="video-transcript" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-rose-700 text-white px-5 py-3 rounded-xl shadow-2xl border border-rose-500 text-sm font-medium z-50 hidden max-w-md w-[90%] text-center transition-all"></div>
+
+  <!-- ==================== DATA & LOGIC ==================== -->
+  <script>
+    // Internal Answer Key (NEVER rendered in UI)
+    const ANSWER_KEY = {
+      1:"4", 2:"2", 3:"4", 4:"3", 5:"4", 6:"4", 7:"4", 8:"1", 9:"1", 10:"4",
+      11:"3", 12:"3", 13:"3", 14:"1", 15:"2", 16:"4", 17:"2", 18:"2", 19:"1", 20:"2",
+      21:12, 22:120, 23:20, 24:3, 25:3, 26:-113, 27:4, 28:3, 29:2500, 30:12,
+      31:"1", 32:"2", 33:"3", 34:"3", 35:"2", 36:"4", 37:"3", 38:"3", 39:"2", 40:"1",
+      41:"1", 42:"4", 43:"3", 44:"3", 45:"3", 46:"3", 47:"4", 48:"3", 49:"3", 50:"3",
+      51:525, 52:3, 53:2218, 54:1, 55:19, 56:15, 57:19, 58:14, 59:108, 60:4,
+      61:"1", 62:"4", 63:"2", 64:"3", 65:"1", 66:"1", 67:"4", 68:"3", 69:"3", 70:"3",
+      71:"1", 72:"1", 73:"3", 74:"3", 75:"2", 76:"2", 77:"2", 78:"2", 79:"2", 80:"2",
+      81:14, 82:16, 83:6, 84:5, 85:15, 86:1, 87:1, 88:6, 89:28, 90:2
+    };
+
+    const TOPICS = {
+      1:"Units & Errors", 2:"Kinematics", 3:"Laws of Motion", 4:"Work, Energy & Momentum", 5:"Fluid Mechanics",
+      6:"Thermal Expansion", 7:"Kinetic Theory", 8:"Oscillations", 9:"Electrostatics", 10:"Current Electricity",
+      11:"Magnetic Effects", 12:"Electromagnetic Induction", 13:"Alternating Current", 14:"Wave Optics", 15:"Ray Optics",
+      16:"Dual Nature", 17:"Nuclear Physics", 18:"Nuclear Physics", 19:"Semiconductors", 20:"Communication Systems",
+      21:"Kinematics", 22:"Kinematics", 23:"Rotational Motion", 24:"Rotational Motion", 25:"Gravitation",
+      26:"Thermodynamics", 27:"Waves & Sound", 28:"Capacitance", 29:"Current Electricity", 30:"Ray Optics",
+      31:"Periodic Table", 32:"Periodic Table", 33:"Chemical Bonding", 34:"Stoichiometry", 35:"Hydrogen",
+      36:"p-Block Elements", 37:"Hydrocarbons", 38:"Environmental Chemistry", 39:"Surface Chemistry", 40:"Metallurgy",
+      41:"d-Block Elements", 42:"Coordination Compounds", 43:"Haloalkanes & Arenes", 44:"Aldehydes & Acids", 45:"Amines",
+      46:"Amines", 47:"Aldehydes & Ketones", 48:"Polymers", 49:"Practical Organic Chem", 50:"Biomolecules",
+      51:"Mole Concept", 52:"Atomic Structure", 53:"Thermodynamics", 54:"Ionic Equilibrium", 55:"Analytical Chemistry",
+      56:"Solid State", 57:"Solutions", 58:"Electrochemistry", 59:"Chemical Kinetics", 60:"Coordination Compounds",
+      61:"Complex Numbers", 62:"Permutations & Comb.", 63:"Straight Lines", 64:"Circles", 65:"Parabola",
+      66:"Ellipse", 67:"Relations & Functions", 68:"Determinants", 69:"Inverse Trig", 70:"Continuity",
+      71:"Differentiation", 72:"Monotonicity", 73:"Definite Integration", 74:"Definite Integration", 75:"Differential Equations",
+      76:"Differential Equations", 77:"Vectors", 78:"3D Geometry", 79:"3D Geometry", 80:"Probability",
+      81:"Sequences & Series", 82:"Sequences & Series", 83:"Binomial Theorem", 84:"Statistics", 85:"Solution of Triangles",
+      86:"Matrices", 87:"Continuity & Comp.", 88:"Indefinite Integration", 89:"Vectors", 90:"3D Geometry"
+    };
+
+    const DIAGRAMS = {
+      4: `<svg width="240" height="130" viewBox="0 0 240 130" class="text-slate-700">
+            <line x1="60" y1="15" x2="180" y2="15" stroke="currentColor" stroke-width="3"/>
+            <line x1="90" y1="15" x2="90" y2="90" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="150" y1="15" x2="150" y2="90" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="75" y="90" width="90" height="26" fill="#cbd5e1" stroke="currentColor" stroke-width="1.5"/>
+            <text x="120" y="108" text-anchor="middle" font-size="13" font-weight="bold">M</text>
+            <line x1="15" y1="103" x2="62" y2="103" stroke="#2563eb" stroke-width="2"/>
+            <polygon points="62,103 55,99 55,107" fill="#2563eb"/>
+            <text x="35" y="95" text-anchor="middle" font-size="12" fill="#2563eb" font-weight="bold">m, v</text>
+            <text x="210" y="92" font-size="13" font-style="italic">h</text>
+          </svg>`,
+      6: `<svg width="200" height="115" viewBox="0 0 200 115">
+            <rect x="40" y="12" width="120" height="10" fill="#334155"/>
+            <rect x="75" y="22" width="25" height="78" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+            <rect x="100" y="22" width="25" height="78" fill="#fca5a5" stroke="#7f1d1d" stroke-width="1.5"/>
+            <text x="87" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">A</text>
+            <text x="112" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#7f1d1d">B</text>
+          </svg>`,
+      12: `<svg width="220" height="120" viewBox="0 0 220 120">
+            <line x1="30" y1="100" x2="200" y2="100" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="30" y1="100" x2="30" y2="15" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="65" y="42" width="55" height="55" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+            <text x="92" y="35" text-anchor="middle" font-size="12">d</text>
+            <line x1="125" y1="70" x2="170" y2="70" stroke="#dc2626" stroke-width="2"/>
+            <polygon points="170,70 162,66 162,74" fill="#dc2626"/>
+            <text x="150" y="62" font-size="12" fill="#dc2626" font-weight="bold">v₀ î</text>
+          </svg>`,
+      13: `<svg width="260" height="110" viewBox="0 0 260 110">
+            <text x="18" y="60" font-size="12" font-weight="bold">220 V</text>
+            <rect x="85" y="22" width="22" height="68" fill="#e2e8f0" stroke="currentColor"/>
+            <line x1="116" y1="22" x2="116" y2="90" stroke="currentColor" stroke-width="2"/>
+            <line x1="122" y1="22" x2="122" y2="90" stroke="currentColor" stroke-width="2"/>
+            <rect x="130" y="22" width="22" height="68" fill="#e2e8f0" stroke="currentColor"/>
+            <circle cx="205" cy="56" r="14" fill="#fef08a" stroke="currentColor" stroke-width="1.5"/>
+            <text x="205" y="60" text-anchor="middle" font-size="9" font-weight="bold">60W</text>
+          </svg>`,
+      19: `<svg width="220" height="95" viewBox="0 0 220 95">
+            <text x="15" y="32" font-size="12" font-weight="bold">A</text>
+            <text x="15" y="70" font-size="12" font-weight="bold">B</text>
+            <line x1="30" y1="28" x2="65" y2="28" stroke="currentColor" stroke-width="2"/>
+            <line x1="30" y1="66" x2="65" y2="66" stroke="currentColor" stroke-width="2"/>
+            <circle cx="70" cy="28" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="70" cy="66" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M75,18 L105,18 Q135,47 105,76 L75,76 Z" fill="#f1f5f9" stroke="currentColor" stroke-width="2"/>
+            <line x1="120" y1="47" x2="170" y2="47" stroke="currentColor" stroke-width="2"/>
+            <text x="180" y="51" font-size="12" font-weight="bold">Y</text>
+          </svg>`,
+      24: `<svg width="220" height="120" viewBox="0 0 220 120">
+            <polygon points="30,102 190,102 190,25" fill="#f1f5f9" stroke="currentColor" stroke-width="2"/>
+            <circle cx="135" cy="40" r="17" fill="#cbd5e1" stroke="currentColor" stroke-width="2"/>
+            <text x="62" y="94" font-size="13" font-style="italic">θ</text>
+          </svg>`,
+      28: `<svg width="220" height="110" viewBox="0 0 220 110">
+            <line x1="40" y1="18" x2="180" y2="18" stroke="currentColor" stroke-width="4"/>
+            <line x1="40" y1="92" x2="180" y2="92" stroke="currentColor" stroke-width="4"/>
+            <rect x="40" y="55" width="140" height="37" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+            <text x="110" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">K = 3.2 (d/2)</text>
+          </svg>`
+    };
+
+    const QUESTIONS = [
+      // Physics (1-30)
+      { id: 1, subject: 'Physics', type: 'mcq', text: "In order to determine the Young's Modulus of a wire of radius $0.2\\text{ cm}$ (least count $= 0.001\\text{ cm}$) and length $1\\text{ m}$ (least count $= 1\\text{ mm}$), a weight of mass $1\\text{ kg}$ (least count $= 1\\text{ g}$) was hung to get elongation $0.5\\text{ cm}$ (least count $= 0.001\\text{ cm}$). What is the fractional error in Young's Modulus?", options: ["$0.14\\%$", "$0.9\\%$", "$9\\%$", "$1.4\\%$"] },
+      { id: 2, subject: 'Physics', type: 'mcq', text: "A mosquito moves with velocity $\\vec{v} = 0.5t^2\\hat{i} + 3t\\hat{j} + 9\\hat{k}\\text{ m s}^{-1}$. What is its direction after $2\\text{ s}$?", options: ["$\\tan^{-1}(2/3)$ from $x$-axis", "$\\tan^{-1}(\\sqrt{85}/6)$ from $y$-axis", "$\\tan^{-1}(5/2)$ from $y$-axis", "$\\tan^{-1}(5/2)$ from $x$-axis"] },
+      { id: 3, subject: 'Physics', type: 'mcq', text: "<strong>Statement I:</strong> A cyclist on an unbanked road at $7\\text{ km h}^{-1}$ takes a turn of radius $2\\text{ m}$ with $\\mu_s = 0.2$ without slipping ($g = 9.8\\text{ m s}^{-2}$).<br/><strong>Statement II:</strong> On a $45^\\circ$ banked road of radius $2\\text{ m}$, a cyclist can cross at $18.5\\text{ km h}^{-1}$ without slipping.", options: ["Statement I incorrect, Statement II correct", "Statement I correct, Statement II incorrect", "Both Statements are false", "Both Statements are true"] },
+      { id: 4, subject: 'Physics', type: 'mcq', text: "A block of mass $M = 5.99\\text{ kg}$ hangs from cords. A bullet of mass $m = 10\\text{ g}$ embeds in it and the system rises $h = 9.8\\text{ cm}$. Speed of bullet before collision is: ($g = 9.8\\text{ m s}^{-2}$)", options: ["$841.4\\text{ m s}^{-1}$", "$811.4\\text{ m s}^{-1}$", "$831.4\\text{ m s}^{-1}$", "$821.4\\text{ m s}^{-1}$"] },
+      { id: 5, subject: 'Physics', type: 'mcq', text: "Nature of flow of water from a tap when flow rate increases from $0.18\\text{ L min}^{-1}$ to $0.48\\text{ L min}^{-1}$ ($r = 0.5\\text{ cm}$, $\\eta = 10^{-3}\\text{ Pa s}$, $\\rho = 10^3\\text{ kg m}^{-3}$):", options: ["Unsteady to steady flow", "Remains steady flow", "Remains turbulent flow", "Steady flow to unsteady flow"] },
+      { id: 6, subject: 'Physics', type: 'mcq', text: "A bimetallic strip has metals A and B; A has higher expansion coefficient than B. Placed in a cold bath, it will:", options: ["Bend towards the right", "Not bend but shrink", "Neither bend nor shrink", "Bend towards the left"] },
+      { id: 7, subject: 'Physics', type: 'mcq', text: "Mean free path ($\\lambda$) for $\\text{O}_2$ at $27^\\circ\\text{C}$ and $1.01\\times 10^5\\text{ Pa}$ ($d = 0.3\\text{ nm}$, $k = 1.38\\times 10^{-23}\\text{ J K}^{-1}$):", options: ["$58\\text{ nm}$", "$32\\text{ nm}$", "$86\\text{ nm}$", "$102\\text{ nm}$"] },
+      { id: 8, subject: 'Physics', type: 'mcq', text: "Amplitude of a damped SHM mass-spring system ($m = 500\\text{ g}$, decay constant $= 20\\text{ g s}^{-1}$) drops to half in: ($\\ln 2 = 0.693$)", options: ["$34.65\\text{ s}$", "$17.32\\text{ s}$", "$0.034\\text{ s}$", "$15.1\\text{ s}$"] },
+      { id: 9, subject: 'Physics', type: 'mcq', text: "Surface charge density at $(3,0,0)$ due to uniform line charge $8\\text{ nC m}^{-1}$ along $z$-axis in free space:", options: ["$0.424\\text{ nC m}^{-2}$", "$47.88\\text{ nC m}^{-2}$", "$0.07\\text{ nC m}^{-2}$", "$4.0\\text{ nC m}^{-2}$"] },
+      { id: 10, subject: 'Physics', type: 'mcq', text: "A resistor develops $500\\text{ J}$ in $20\\text{ s}$ at $1.5\\text{ A}$. At $3\\text{ A}$, thermal energy developed in $20\\text{ s}$ is:", options: ["$1500\\text{ J}$", "$1000\\text{ J}$", "$500\\text{ J}$", "$2000\\text{ J}$"] },
+      { id: 11, subject: 'Physics', type: 'mcq', text: "Work done by magnetic field $\\vec{B}$ on charge $Q$ moving $d\\vec{l}$ is:", options: ["$1$", "Infinite", "Zero", "$-1$"] },
+      { id: 12, subject: 'Physics', type: 'mcq', text: "In $\\vec{B} = B_0(x/a)\\hat{k}$, a square loop of side $d$ moves with $\\vec{v} = v_0\\hat{i}$. Induced emf is:", options: ["$\\frac{B_0 v_0^2 d}{2a}$", "$\\frac{B_0 v_0 d}{2a}$", "$\\frac{B_0 v_0 d^2}{a}$", "$\\frac{B_0 v_0 d^2}{2a}$"] },
+      { id: 13, subject: 'Physics', type: 'mcq', text: "For the given circuit ($220\\text{ V}$ input, $60\\text{ W}$ load, $I_2 = 0.11\\text{ A}$), the transformer is:", options: ["Auxiliary transformer", "Auto transformer", "Step-up transformer", "Step-down transformer"] },
+      { id: 14, subject: 'Physics', type: 'mcq', text: "Red light differs from blue light as they have:", options: ["Different frequencies and different wavelengths", "Different frequencies and same wavelengths", "Same frequencies and same wavelengths", "Same frequencies and different wavelengths"] },
+      { id: 15, subject: 'Physics', type: 'mcq', text: "A converging lens ($n = 1.4$) in a medium of refractive index $1.4$ has focal length:", options: ["$1$", "Infinite", "$\\frac{R_1 R_2}{R_1 - R_2}$", "Zero"] },
+      { id: 16, subject: 'Physics', type: 'mcq', text: "Ratio of de-Broglie wavelengths of electron and proton accelerated through $100\\text{ V}$ ($m_p = 1.00727\\text{ u}$, $m_e = 0.00055\\text{ u}$):", options: ["$1860:1$", "$(1860)^2:1$", "$41.4:1$", "$43:1$"] },
+      { id: 17, subject: 'Physics', type: 'mcq', text: "Activity of $1.50\\text{ mg}$ of $\\text{Au}^{198}$ ($T_{1/2} = 2.7\\text{ days}$, $M = 198\\text{ g mol}^{-1}$, $N_A = 6\\times 10^{23}$):", options: ["$240\\text{ Ci}$", "$357\\text{ Ci}$", "$535\\text{ Ci}$", "$252\\text{ Ci}$"] },
+      { id: 18, subject: 'Physics', type: 'mcq', text: "Time interval between $33\\%$ decay and $67\\%$ decay if $T_{1/2} = 20\\text{ min}$:", options: ["$60\\text{ min}$", "$20\\text{ min}$", "$40\\text{ min}$", "$13\\text{ min}$"] },
+      { id: 19, subject: 'Physics', type: 'mcq', text: "The given logic gate (bubbled AND) is equivalent to:", options: ["NOR Gate", "OR Gate", "AND Gate", "NAND Gate"] },
+      { id: 20, subject: 'Physics', type: 'mcq', text: "Line-of-sight range $45\\text{ km}$ between identical antennas ($R = 6400\\text{ km}$). Minimum height of antenna is:", options: ["$19.77\\text{ m}$", "$39.55\\text{ m}$", "$79.1\\text{ m}$", "$158.2\\text{ m}$"] },
+      { id: 21, subject: 'Physics', type: 'numerical', text: "A $2\\text{ kg}$ body starts from rest under $\\vec{F} = (2\\hat{i}+3\\hat{j}+5\\hat{k})\\text{ N}$. After $4\\text{ s}$, coordinates are $(8, b, 20)$. Find $b$." },
+      { id: 22, subject: 'Physics', type: 'numerical', text: "Swimmer speed $12\\text{ km/h}$, river speed $6\\text{ km/h}$. Angle (in degrees) with river flow to cross straight across is:" },
+      { id: 23, subject: 'Physics', type: 'numerical', text: "Force $\\vec{F} = 4\\hat{i}+3\\hat{j}+4\\hat{k}$ acts at intersection of $x=2$ plane and $x$-axis. Magnitude of torque about $(2,3,4)$ is:" },
+      { id: 24, subject: 'Physics', type: 'numerical', text: "Solid disc rolling without slipping on incline $\\theta$ has acceleration $\\frac{2}{b}g\\sin\\theta$. Find $b$." },
+      { id: 25, subject: 'Physics', type: 'numerical', text: "Energy required to disperse Earth's mass to infinity is $\\frac{x}{5}\\frac{GM^2}{R}$. Find $x$." },
+      { id: 26, subject: 'Physics', type: 'numerical', text: "Ideal heat engine source is $127^\\circ\\text{C}$, efficiency $60\\%$. Sink temperature in $^\\circ\\text{C}$ is:" },
+      { id: 27, subject: 'Physics', type: 'numerical', text: "Closed pipe (length $L$, density $\\rho_1$) and open pipe (density $\\rho_2$) in first overtone have same frequency. Open pipe length is $\\frac{x}{3}L\\sqrt{\\rho_1/\\rho_2}$. Find $x$." },
+      { id: 28, subject: 'Physics', type: 'numerical', text: "Parallel plate capacitor ($A = 2\\text{ m}^2$, $d = 1\\text{ m}$) with dielectric thickness $0.5\\text{ m}$ and $K = 3.2$. Capacitance in $\\epsilon_0$ is:" },
+      { id: 29, subject: 'Physics', type: 'numerical', text: "Energy dissipated is $10\\text{ mJ}$ in $1\\text{ s}$ at $2\\text{ mA}$. Resistance in $\\Omega$ is:" },
+      { id: 30, subject: 'Physics', type: 'numerical', text: "Achromatic prism combination gives $2^\\circ$ deviation ($\\omega_1 = 0.02, \\omega_2 = 0.03, \\mu_1 = 1.5, \\mu_2 = 1.6$). Crown prism angle in degrees is:" },
+
+      // Chemistry (31-60)
+      { id: 31, subject: 'Chemistry', type: 'mcq', text: "IE1/IE2 (kJ/mol): X = (495, 4563), Y = (731, 1450). Identify X and Y:", options: ["$X=\\text{Na}; Y=\\text{Mg}$", "$X=\\text{Mg}; Y=\\text{F}$", "$X=\\text{Mg}; Y=\\text{Na}$", "$X=\\text{F}; Y=\\text{Mg}$"] },
+      { id: 32, subject: 'Chemistry', type: 'mcq', text: "Elements with atomic numbers 33, 53, and 83 are respectively:", options: ["Metalloids and metal", "Metalloid, non-metal, metal", "All metals", "Non-metals and metalloid"] },
+      { id: 33, subject: 'Chemistry', type: 'mcq', text: "<strong>Statement I:</strong> $\\text{NaH}$ is an oxidising agent.<br/><strong>Statement II:</strong> Lone pair on N in pyridine makes it basic.", options: ["Both false", "I true, II false", "I false, II true", "Both true"] },
+      { id: 34, subject: 'Chemistry', type: 'mcq', text: "Volumes of $1\\text{ M NaOH}$ to neutralise $50\\text{ mL}$ of $1\\text{ M H}_3\\text{PO}_3$ and $100\\text{ mL}$ of $2\\text{ M H}_3\\text{PO}_2$:", options: ["$100\\text{ mL}$ and $100\\text{ mL}$", "$100\\text{ mL}$ and $50\\text{ mL}$", "$100\\text{ mL}$ and $200\\text{ mL}$", "$50\\text{ mL}$ and $50\\text{ mL}$"] },
+      { id: 35, subject: 'Chemistry', type: 'mcq', text: "Correct statements about $\\text{H}_2\\text{O}_2$: (A) effluent treatment, (B) redox agent, (C) planar OH groups, (D) miscible with water.", options: ["(A),(B),(C),(D)", "(A),(B),(D) only", "(B),(C),(D) only", "(A),(C),(D) only"] },
+      { id: 36, subject: 'Chemistry', type: 'mcq', text: "INCORRECT statement regarding $\\text{C}_{60}$:", options: ["6-rings fused to 6 & 5 rings", "Each C forms 3 sigma bonds", "5-rings fused only to 6-rings", "12 six-membered & 24 five-membered rings"] },
+      { id: 37, subject: 'Chemistry', type: 'mcq', text: "Hydrocarbon X on ozonolysis gives A (gives Tollen's silver mirror). X is:", options: ["$\\text{CH}_3\\text{CH}=\\text{CHCH}_3$", "$(\\text{CH}_3)_2\\text{C}=\\text{C}(\\text{CH}_3)_2$", "$\\text{HC}\\equiv\\text{CCH}_2\\text{CH}_3$", "$\\text{CH}_3\\text{C}\\equiv\\text{CCH}_3$"] },
+      { id: 38, subject: 'Chemistry', type: 'mcq', text: "Greenhouse gases among (A) $\\text{CO}_2$, (B) $\\text{O}_2$, (C) $\\text{H}_2\\text{O}$ vapour, (D) $\\text{CH}_4$:", options: ["(A),(C) only", "(A) only", "(A),(C),(D) only", "(A),(B) only"] },
+      { id: 39, subject: 'Chemistry', type: 'mcq', text: "INCORRECT statement about colloids:", options: ["Shows colligative properties", "Ordinary filter paper stops colloids", "$\\text{Al}^{3+} > \\text{Na}^+$ flocculation", "Shows Brownian motion"] },
+      { id: 40, subject: 'Chemistry', type: 'mcq', text: "Reduction reaction that CANNOT be carried out with coke:", options: ["$\\text{Al}_2\\text{O}_3 \\to \\text{Al}$", "$\\text{ZnO} \\to \\text{Zn}$", "$\\text{Fe}_2\\text{O}_3 \\to \\text{Fe}$", "$\\text{Cu}_2\\text{O} \\to \\text{Cu}$"] },
+      { id: 41, subject: 'Chemistry', type: 'mcq', text: "$\\text{Fe}X_2$ and $\\text{Fe}Y_3$ exist when X and Y are:", options: ["X=F,Cl,Br,I; Y=F,Cl,Br", "X=F,Cl,Br; Y=F,Cl,Br,I", "X=Cl,Br,I; Y=F,Cl,Br,I", "Both F,Cl,Br,I"] },
+      { id: 42, subject: 'Chemistry', type: 'mcq', text: "Increasing spin-only magnetic moment: (a) $(\\text{NH}_4)_2[\\text{Ce}(\\text{NO}_3)_6]$, (b) $\\text{Gd}(\\text{NO}_3)_3$, (c) $\\text{Eu}(\\text{NO}_3)_3$.", options: ["(b)<(a)<(c)", "(c)<(a)<(b)", "(a)<(b)<(c)", "(a)<(c)<(b)"] },
+      { id: 43, subject: 'Chemistry', type: 'mcq', text: "Reagent A and condition for chlorination of benzene to chlorobenzene:", options: ["HCl, anh. $\\text{AlCl}_3$", "HCl, $\\text{ZnCl}_2$", "$\\text{Cl}_2$, UV light", "$\\text{Cl}_2$, dark, anh. $\\text{AlCl}_3$"] },
+      { id: 44, subject: 'Chemistry', type: 'mcq', text: "Reagent A converting 4-methoxytoluene to 4-methoxybenzoic acid:", options: ["$\\text{NaBH}_4, \\text{H}_3\\text{O}^+$", "$\\text{LiAlH}_4$", "Alkaline $\\text{KMnO}_4, \\text{H}_3\\text{O}^+$", "HCl, Zn-Hg"] },
+      { id: 45, subject: 'Chemistry', type: 'mcq', text: "Purpose of $\\text{NaOH}$ in ammonolysis of alkyl halides:", options: ["Remove basic impurities", "Activate $\\text{NH}_3$", "Remove acidic impurities", "Increase reactivity"] },
+      { id: 46, subject: 'Chemistry', type: 'mcq', text: "Least basic compound:", options: ["$(\\text{CH}_3\\text{CO})\\text{NHC}_2\\text{H}_5$", "$(\\text{C}_2\\text{H}_5)_3\\text{N}$", "$(\\text{CH}_3\\text{CO})_2\\text{NH}$", "$(\\text{C}_2\\text{H}_5)_2\\text{NH}$"] },
+      { id: 47, subject: 'Chemistry', type: 'mcq', text: "Major product X of o-(1-methoxyethyl)benzonitrile + (i) $\\text{C}_6\\text{H}_5\\text{MgBr}$ (ii) $\\text{H}_3\\text{O}^+$:", options: ["o-(1-phenylethyl)benzylamine", "o-(1-methoxyethyl)benzylamine", "o-(1-phenylethyl)benzophenone", "o-(1-methoxyethyl)benzophenone"] },
+      { id: 48, subject: 'Chemistry', type: 'mcq', text: "Polymer used in wood laminates:", options: ["cis-polyisoprene", "Melamine formaldehyde", "Urea formaldehyde", "Phenol formaldehyde"] },
+      { id: 49, subject: 'Chemistry', type: 'mcq', text: "Match (a) Lassaigne's, (b) CuO, (c) $\\text{AgNO}_3$, (d) Lead acetate black ppt with (i) C, (ii) S, (iii) N,S,P,X, (iv) X:", options: ["(a)-(iii),(b)-(i),(c)-(ii),(d)-(iv)", "(a)-(i),(b)-(iv),(c)-(iii),(d)-(ii)", "(a)-(iii),(b)-(i),(c)-(iv),(d)-(ii)", "(a)-(i),(b)-(ii),(c)-(iv),(d)-(iii)"] },
+      { id: 50, subject: 'Chemistry', type: 'mcq', text: "Secondary structure of protein is stabilised by:", options: ["Peptide bond", "Glycosidic bond", "Hydrogen bonding", "van der Waals forces"] },
+      { id: 51, subject: 'Chemistry', type: 'numerical', text: "35 mL of 0.15 M $\\text{Pb(NO}_3)_2$ + 20 mL of 0.12 M $\\text{Cr}_2(\\text{SO}_4)_3$. Moles of $\\text{PbSO}_4$ ppt ($\\times 10^{-5}$):" },
+      { id: 52, subject: 'Chemistry', type: 'numerical', text: "Number of orbitals with $n=5, m_l=+2$:" },
+      { id: 53, subject: 'Chemistry', type: 'numerical', text: "50 g Fe + HCl at $25^\\circ\\text{C}$, 1 bar. Work done by gas (J, nearest integer):" },
+      { id: 54, subject: 'Chemistry', type: 'numerical', text: "pH of $0.588\\text{ M H}_2\\text{SO}_3$ ($K_{a1}=1.7\\times 10^{-2}$, nearest integer):" },
+      { id: 55, subject: 'Chemistry', type: 'numerical', text: "Duma's method: 0.1840 g gives 30 mL $\\text{N}_2$ at 287 K, 758 mm (aq. tension 14 mm). % N:" },
+      { id: 56, subject: 'Chemistry', type: 'numerical', text: "Total voids in 0.581 g Ga (HCP, atomic mass 70) as $\\times 10^{21}$:" },
+      { id: 57, subject: 'Chemistry', type: 'numerical', text: "1 mol A (21 kPa) + 2 mol B (18 kPa). Total vapour pressure (kPa):" },
+      { id: 58, subject: 'Chemistry', type: 'numerical', text: "5 mmol/dm³ KCl, $G = 0.55\\text{ mS}$, cell constant $1.3\\text{ cm}^{-1}$. $\\Lambda_m$ ($\\text{mS m}^2\\text{ mol}^{-1}$):" },
+      { id: 59, subject: 'Chemistry', type: 'numerical', text: "First-order A ($t_{1/2}=54\\text{ min}$) and B ($t_{1/2}=18\\text{ min}$). Time for $[A]=16[B]$ (min):" },
+      { id: 60, subject: 'Chemistry', type: 'numerical', text: "$[\\text{Ti(H}_2\\text{O)}_6]^{3+}$ absorbs 498 nm. $\\Delta_o$ ($\\times 10^{-19}\\text{ J}$, nearest integer):" },
+
+      // Mathematics (61-90)
+      { id: 61, subject: 'Mathematics', type: 'mcq', text: "Least value of $|z|$ satisfying $\\exp\\left(\\frac{(|z|+3)(|z|-1)}{||z|+1|}\\ln 2\\right) \\ge \\log_{\\sqrt{2}}|5\\sqrt{7}+9i|$:", options: ["$3$", "$\\sqrt{5}$", "$2$", "$8$"] },
+      { id: 62, subject: 'Mathematics', type: 'mcq', text: "Rectangle ABCD has 5, 6, 7, 9 interior points on AB, BC, CD, DA. $\\alpha$ triangles, $\\beta$ quads. $(\\beta - \\alpha)$ is:", options: ["$795$", "$1173$", "$1890$", "$717$"] },
+      { id: 63, subject: 'Mathematics', type: 'mcq', text: "Line $y=mx$ ($m>0$) cuts AC and BC at P, Q with $A(-1,1), B(3,4), C(2,0)$ and $A_1 = 3A_2$. Find $m$:", options: ["$4/15$", "$1$", "$2$", "$3$"] },
+      { id: 64, subject: 'Mathematics', type: 'mcq', text: "Circle $x^2+y^2+ax+2ay+c=0$ ($a<0$) has intercepts $2\\sqrt{2}$ and $2\\sqrt{5}$. Shortest distance from origin to tangent $\\perp$ to $x+2y=0$:", options: ["$\\sqrt{11}$", "$\\sqrt{7}$", "$\\sqrt{6}$", "$\\sqrt{10}$"] },
+      { id: 65, subject: 'Mathematics', type: 'mcq', text: "C is mirror image of $y^2=4x$ in $y=x$. Tangent to C at $P(2,1)$ is:", options: ["$x-y=1$", "$2x+y=5$", "$x+3y=5$", "$x+2y=4$"] },
+      { id: 66, subject: 'Mathematics', type: 'mcq', text: "Intersections of $\\frac{x^2}{16}+\\frac{y^2}{b^2}=1$ and $x^2+y^2=4b$ ($b>4$) lie on $y^2=3x^2$. Find $b$:", options: ["$12$", "$5$", "$6$", "$10$"] },
+      { id: 67, subject: 'Mathematics', type: 'mcq', text: "On $A=\\{2,\\dots,30\\}$, $(a,b)\\simeq(c,d)\\iff ad=bc$. Pairs equivalent to $(4,3)$:", options: ["$5$", "$6$", "$8$", "$7$"] },
+      { id: 68, subject: 'Mathematics', type: 'mcq', text: "Maximum value of determinant $f(x)$ for $x\\in\\mathbb{R}$:", options: ["$\\sqrt{7}$", "$3/4$", "$\\sqrt{5}$", "$5$"] },
+      { id: 69, subject: 'Mathematics', type: 'mcq', text: "Number of real solutions of $\\sin^{-1}(3x/5)+\\sin^{-1}(4x/5)=\\sin^{-1}x$:", options: ["$2$", "$1$", "$3$", "$0$"] },
+      { id: 70, subject: 'Mathematics', type: 'mcq', text: "Continuity of $f(x)$ at $x=0$ with fractional parts:", options: ["$\\alpha=\\pi/\\sqrt{2}$", "$\\alpha=0$", "No such $\\alpha$ exists", "$\\alpha=\\pi/4$"] },
+      { id: 71, subject: 'Mathematics', type: 'mcq', text: "$f(x+1)=xf(x)$, $g(x)=\\ln f(x)$. $|g''(5)-g''(1)|$ is:", options: ["$205/144$", "$197/144$", "$187/144$", "$1$"] },
+      { id: 72, subject: 'Mathematics', type: 'mcq', text: "Interval where $f(x)=3\\ln|\\frac{x-1}{x+1}|-\\frac{2}{x-1}$ is increasing:", options: ["$(-\\infty,-1)\\cup([1/2,\\infty)-\\{1\\})$", "$(-\\infty,\\infty)-\\{-1,1\\}$", "$(-1,1/2]$", "$(-\\infty,1/2]-\\{-1\\}$"] },
+      { id: 73, subject: 'Mathematics', type: 'mcq', text: "$I = \\int_0^{10} \\frac{[x]e^{[x]}}{e^{x-1}}dx$ equals:", options: ["$9(e-1)$", "$45(e+1)$", "$45(e-1)$", "$9(e+1)$"] },
+      { id: 74, subject: 'Mathematics', type: 'mcq', text: "$P(x)=x^2+bx+c$, $\\int_0^1 P(x)dx=1$, $P(2)=5$. $9(b+c)$ is:", options: ["$9$", "$15$", "$7$", "$11$"] },
+      { id: 75, subject: 'Mathematics', type: 'mcq', text: "$y'+(\\tan x)y=\\sin x$, $y(0)=0$. $y(\\pi/4)$ is:", options: ["$\\frac{1}{4}\\ln 2$", "$\\frac{1}{2\\sqrt{2}}\\ln 2$", "$\\ln 2$", "$\\frac{1}{2}\\ln 2$"] },
+      { id: 76, subject: 'Mathematics', type: 'mcq', text: "Area enclosed by $C_1$ and $C_2$ passing through $(1,1)$:", options: ["$\\pi-1$", "$\\frac{\\pi}{2}-1$", "$\\pi+1$", "$\\frac{\\pi}{4}+1$"] },
+      { id: 77, subject: 'Mathematics', type: 'mcq', text: "Vector problem: $\\vec{r}\\times\\vec{a}=\\vec{b}\\times\\vec{r}$. Find $\\alpha + |\\vec{r}|^2$:", options: ["$9$", "$15$", "$13$", "$11$"] },
+      { id: 78, subject: 'Mathematics', type: 'mcq', text: "Plane through $(42,0,0), (0,42,0), (0,0,42)$. Value of expression:", options: ["$0$", "$3$", "$39$", "$-45$"] },
+      { id: 79, subject: 'Mathematics', type: 'mcq', text: "Shortest distance between skew lines $L_1$ and $L_2$:", options: ["$1/2$", "$1/\\sqrt{6}$", "$\\sqrt{2/3}$", "$1/\\sqrt{3}$"] },
+      { id: 80, subject: 'Mathematics', type: 'mcq', text: "Probability that a 6-digit number from $\\{0,1,2,3,4,5,6\\}$ without repetition is divisible by 3:", options: ["$9/56$", "$4/9$", "$3/7$", "$11/27$"] },
+      { id: 81, subject: 'Mathematics', type: 'numerical', text: "$1/16, a, b$ in G.P. and $1/a, 1/b, 6$ in A.P. Find $72(a+b)$." },
+      { id: 82, subject: 'Mathematics', type: 'numerical', text: "Logarithmic series sum $S_{24}(x)=1093$, $S_{12}(2x)=265$. Find $a$." },
+      { id: 83, subject: 'Mathematics', type: 'numerical', text: "Binomial alternating sum $63A = 1 - 2^{-30}$. Find $n$." },
+      { id: 84, subject: 'Mathematics', type: 'numerical', text: "Combined variance of two sets is $17/9$. Find $n$." },
+      { id: 85, subject: 'Mathematics', type: 'numerical', text: "Triangle ABC with sides 12, 5 and area 30. Find $2R + r$." },
+      { id: 86, subject: 'Mathematics', type: 'numerical', text: "Matrix relation $A=XB$ with norm condition. Find $k$." },
+      { id: 87, subject: 'Mathematics', type: 'numerical', text: "Continuity of $g\\circ f(x)$ for all $x\\in\\mathbb{R}$. Find $a+b$." },
+      { id: 88, subject: 'Mathematics', type: 'numerical', text: "Integral decomposition: find $10(\\alpha+\\beta\\gamma+\\delta)$." },
+      { id: 89, subject: 'Mathematics', type: 'numerical', text: "Vector triple product $\\vec{c}\\cdot(\\vec{a}\\times\\vec{b})$ equals:" },
+      { id: 90, subject: 'Mathematics', type: 'numerical', text: "Distance from point to plane parallel to line is $\\sqrt{7/2}$. Find $|m|$." }
+    ];
+
+    const STATUS = {
+      NOT_VISITED: 'not-visited',
+      NOT_ANSWERED: 'not-answered',
+      ANSWERED: 'answered',
+      MARKED: 'marked',
+      ANSWERED_MARKED: 'answered-marked'
+    };
+
+    const state = {
+      currentIndex: 0,
+      activeSubject: 'Physics',
+      timeLeftSeconds: 3 * 60 * 60,
+      timerInterval: null,
+      isSubmitted: false,
+      responses: {},
+      statuses: {},
+      lastEvaluations: {}, // qId -> 'correct' | 'incorrect' | 'skipped'
+      videoQId: 1,
+      videoStep: 0,
+      videoPlaying: false,
+      videoTimer: null
+    };
+
+    QUESTIONS.forEach(q => {
+      state.statuses[q.id] = STATUS.NOT_VISITED;
+    });
+
+    function getSubjectRange(subject) {
+      if (subject === 'Physics') return { start: 0, end: 29 };
+      if (subject === 'Chemistry') return { start: 30, end: 59 };
+      return { start: 60, end: 89 };
+    }
+
+    function getSectionBAttemptedCount(subject) {
+      return QUESTIONS.filter(q =>
+        q.subject === subject &&
+        q.type === 'numerical' &&
+        state.responses[q.id] !== undefined &&
+        String(state.responses[q.id]).trim() !== ''
+      ).length;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-notification');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 3800);
+    }
+
+    function renderMath(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function startTimer() {
+      updateTimerUI();
+      state.timerInterval = setInterval(() => {
+        if (state.isSubmitted) {
+          clearInterval(state.timerInterval);
+          return;
+        }
+        state.timeLeftSeconds--;
+        updateTimerUI();
+        if (state.timeLeftSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          submitTest(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const h = Math.floor(state.timeLeftSeconds / 3600);
+      const m = Math.floor((state.timeLeftSeconds % 3600) / 60);
+      const s = state.timeLeftSeconds % 60;
+      const el = document.getElementById('timer-display');
+      el.textContent = [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+      if (state.timeLeftSeconds < 15 * 60) {
+        el.classList.remove('text-emerald-400');
+        el.classList.add('text-rose-400', 'animate-pulse');
+      }
+    }
+
+    function switchSubject(subject) {
+      state.activeSubject = subject;
+      document.querySelectorAll('.subject-tab').forEach(btn => {
+        btn.className = btn.dataset.subject === subject
+          ? 'subject-tab px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer bg-blue-600 text-white shadow-sm'
+          : 'subject-tab px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-50';
+      });
+      const { start } = getSubjectRange(subject);
+      goToQuestion(start);
+    }
+
+    function goToQuestion(index) {
+      state.currentIndex = index;
+      const q = QUESTIONS[index];
+      state.activeSubject = q.subject;
+
+      document.querySelectorAll('.subject-tab').forEach(btn => {
+        btn.className = btn.dataset.subject === q.subject
+          ? 'subject-tab px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer bg-blue-600 text-white shadow-sm'
+          : 'subject-tab px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-50';
+      });
+
+      if (state.statuses[q.id] === STATUS.NOT_VISITED) {
+        state.statuses[q.id] = STATUS.NOT_ANSWERED;
+      }
+
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function renderCurrentQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      document.getElementById('q-number-badge').textContent = `Question ${q.id}`;
+      document.getElementById('q-type-badge').textContent = q.type === 'mcq' ? 'Section A • MCQ' : 'Section B • Numerical (Any 5 of 10)';
+      document.getElementById('q-topic-badge').textContent = TOPICS[q.id] || 'General';
+
+      const secBCount = getSectionBAttemptedCount(q.subject);
+      document.getElementById('palette-quota-text').textContent = `Sec B Quota: ${secBCount} / 5`;
+
+      const secBBadge = document.getElementById('section-b-counter-badge');
+      if (q.type === 'numerical') {
+        secBBadge.textContent = `Section B Quota: ${secBCount} / 5`;
+        secBBadge.classList.remove('hidden');
+      } else {
+        secBBadge.classList.add('hidden');
+      }
+
+      const qTextEl = document.getElementById('question-text');
+      qTextEl.innerHTML = q.text;
+
+      const diagEl = document.getElementById('question-diagram');
+      if (DIAGRAMS[q.id]) {
+        diagEl.innerHTML = DIAGRAMS[q.id];
+        diagEl.classList.remove('hidden');
+      } else {
+        diagEl.classList.add('hidden');
+        diagEl.innerHTML = '';
+      }
+
+      const mcqContainer = document.getElementById('mcq-options-container');
+      const numContainer = document.getElementById('numerical-input-container');
+      const savedVal = state.responses[q.id] || '';
+
+      const isSavedNumerical = q.type === 'numerical' && savedVal !== '';
+      const isLockedNumerical = q.type === 'numerical' && !isSavedNumerical && secBCount >= 5;
+
+      if (q.type === 'mcq') {
+        numContainer.classList.add('hidden');
+        mcqContainer.classList.remove('hidden');
+        mcqContainer.innerHTML = q.options.map((opt, idx) => {
+          const val = String(idx + 1);
+          const selected = savedVal === val;
+          return `
+            <label onclick="selectMcqOption('${val}')" class="option-card flex items-start space-x-3 p-3.5 rounded-xl border-2 cursor-pointer ${selected ? 'selected border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+              <input type="radio" name="mcq-opt" value="${val}" ${selected ? 'checked' : ''} class="mt-1 h-4 w-4 text-blue-600 pointer-events-none"/>
+              <span class="font-bold text-slate-500 text-sm shrink-0">(${val})</span>
+              <span class="text-slate-800 text-sm sm:text-base leading-snug">${opt}</span>
+            </label>
+          `;
+        }).join('');
+        document.getElementById('save-next-btn').disabled = false;
+        document.getElementById('review-next-btn').disabled = false;
+      } else {
+        mcqContainer.classList.add('hidden');
+        numContainer.classList.remove('hidden');
+        const input = document.getElementById('numerical-answer');
+        input.value = savedVal;
+        input.disabled = isLockedNumerical;
+
+        document.querySelectorAll('.keypad-btn').forEach(btn => {
+          btn.disabled = isLockedNumerical;
+        });
+
+        const lockBanner = document.getElementById('section-b-lock-banner');
+        lockBanner.classList.toggle('hidden', !isLockedNumerical);
+        document.getElementById('save-next-btn').disabled = isLockedNumerical;
+        document.getElementById('review-next-btn').disabled = isLockedNumerical;
+      }
+
+      renderMath(qTextEl);
+      renderMath(mcqContainer);
+      renderMath(diagEl);
+    }
+
+    function selectMcqOption(val) {
+      const q = QUESTIONS[state.currentIndex];
+      state.responses[q.id] = val;
+      renderCurrentQuestion();
+    }
+
+    function keypadPress(key) {
+      const input = document.getElementById('numerical-answer');
+      if (input.disabled) return;
+      if (key === 'BKSP') input.value = input.value.slice(0, -1);
+      else if (key === 'CLR') input.value = '';
+      else input.value += key;
+    }
+
+    function captureCurrentResponse() {
+      const q = QUESTIONS[state.currentIndex];
+      if (q.type === 'mcq') return state.responses[q.id] || '';
+      const input = document.getElementById('numerical-answer');
+      if (input.disabled) return null;
+      const val = input.value.trim();
+      const alreadySaved = state.responses[q.id] !== undefined && String(state.responses[q.id]).trim() !== '';
+      if (val !== '') {
+        if (!alreadySaved && getSectionBAttemptedCount(q.subject) >= 5) {
+          showToast(`Section B limit (5/5) reached for ${q.subject}. Clear a saved numerical response first.`);
+          input.value = '';
+          return null;
+        }
+        state.responses[q.id] = val;
+      } else {
+        delete state.responses[q.id];
+      }
+      return val;
+    }
+
+    function saveAndNext() {
+      const q = QUESTIONS[state.currentIndex];
+      const val = captureCurrentResponse();
+      if (val === null) return;
+      state.statuses[q.id] = val !== '' ? STATUS.ANSWERED : STATUS.NOT_ANSWERED;
+      if (state.currentIndex < QUESTIONS.length - 1) goToQuestion(state.currentIndex + 1);
+      else { renderCurrentQuestion(); renderPalette(); }
+    }
+
+    function clearResponse() {
+      const q = QUESTIONS[state.currentIndex];
+      delete state.responses[q.id];
+      state.statuses[q.id] = STATUS.NOT_ANSWERED;
+      if (q.type === 'numerical') document.getElementById('numerical-answer').value = '';
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function markForReviewAndNext() {
+      const q = QUESTIONS[state.currentIndex];
+      const val = captureCurrentResponse();
+      if (val === null) return;
+      state.statuses[q.id] = val !== '' ? STATUS.ANSWERED_MARKED : STATUS.MARKED;
+      if (state.currentIndex < QUESTIONS.length - 1) goToQuestion(state.currentIndex + 1);
+      else { renderCurrentQuestion(); renderPalette(); }
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) goToQuestion(state.currentIndex - 1);
+    }
+
+    function renderPalette() {
+      const subject = state.activeSubject;
+      document.getElementById('palette-subject-title').textContent = subject;
+      const { start, end } = getSubjectRange(subject);
+
+      const counts = {
+        [STATUS.NOT_VISITED]: 0,
+        [STATUS.NOT_ANSWERED]: 0,
+        [STATUS.ANSWERED]: 0,
+        [STATUS.MARKED]: 0,
+        [STATUS.ANSWERED_MARKED]: 0
+      };
+
+      const grid = document.getElementById('palette-grid');
+      let html = '';
+      for (let i = start; i <= end; i++) {
+        const q = QUESTIONS[i];
+        const st = state.statuses[q.id];
+        counts[st]++;
+        const active = i === state.currentIndex ? 'active-question-ring' : '';
+        html += `<button onclick="goToQuestion(${i}); if(window.innerWidth < 1024) toggleMobilePalette();" class="nta-btn status-${st} h-10 w-full cursor-pointer ${active}">${q.id}</button>`;
+      }
+      grid.innerHTML = html;
+
+      document.getElementById('count-not-visited').textContent = counts[STATUS.NOT_VISITED];
+      document.getElementById('count-not-answered').textContent = counts[STATUS.NOT_ANSWERED];
+      document.getElementById('count-answered').textContent = counts[STATUS.ANSWERED];
+      document.getElementById('count-marked').textContent = counts[STATUS.MARKED];
+      document.getElementById('count-answered-marked').textContent = counts[STATUS.ANSWERED_MARKED];
+    }
+
+    function toggleMobilePalette() {
+      const sidebar = document.getElementById('palette-sidebar');
+      const hidden = sidebar.classList.contains('hidden');
+      sidebar.classList.toggle('hidden', !hidden);
+      sidebar.classList.toggle('fixed', hidden);
+      sidebar.classList.toggle('inset-y-0', hidden);
+      sidebar.classList.toggle('right-0', hidden);
+      sidebar.classList.toggle('flex', hidden);
+      sidebar.classList.toggle('shadow-2xl', hidden);
+    }
+
+    function openSubmitModal() {
+      let answered = 0, marked = 0, unanswered = 0;
+      QUESTIONS.forEach(q => {
+        const val = state.responses[q.id];
+        const st = state.statuses[q.id];
+        if (val !== undefined && String(val).trim() !== '') answered++;
+        else unanswered++;
+        if (st === STATUS.MARKED || st === STATUS.ANSWERED_MARKED) marked++;
+      });
+      document.getElementById('modal-answered').textContent = answered;
+      document.getElementById('modal-unanswered').textContent = unanswered;
+      document.getElementById('modal-marked').textContent = marked;
+      const modal = document.getElementById('submit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function evaluateResponses(responsesMap) {
+      const stats = {
+        Physics: { attempted: 0, correct: 0, incorrect: 0, skipped: 0, marks: 0 },
+        Chemistry: { attempted: 0, correct: 0, incorrect: 0, skipped: 0, marks: 0 },
+        Mathematics: { attempted: 0, correct: 0, incorrect: 0, skipped: 0, marks: 0 }
+      };
+      const evals = {};
+
+      QUESTIONS.forEach(q => {
+        const raw = responsesMap[q.id];
+        const subj = stats[q.subject];
+        if (raw === undefined || String(raw).trim() === '') {
+          evals[q.id] = 'skipped';
+          return;
+        }
+        subj.attempted++;
+        const expected = ANSWER_KEY[q.id];
+        const isCorrect = q.type === 'mcq'
+          ? String(raw).trim() === String(expected).trim()
+          : !Number.isNaN(parseFloat(raw)) && parseFloat(raw) === Number(expected);
+
+        if (isCorrect) {
+          evals[q.id] = 'correct';
+          subj.correct++;
+          subj.marks += 4;
+        } else {
+          evals[q.id] = 'incorrect';
+          subj.incorrect++;
+          subj.marks -= 1;
+        }
+      });
+
+      ['Physics', 'Chemistry', 'Mathematics'].forEach(s => {
+        stats[s].skipped = Math.max(0, 25 - stats[s].attempted);
+      });
+      return { stats, evals };
+    }
+
+    function submitTest(isAutoSubmit, isSample = false) {
+      if (state.isSubmitted && !isSample) return;
+      if (!isSample) {
+        state.isSubmitted = true;
+        clearInterval(state.timerInterval);
+      }
+      closeSubmitModal();
+
+      const { stats, evals } = evaluateResponses(state.responses);
+      state.lastEvaluations = evals;
+
+      const totalAttempted = stats.Physics.attempted + stats.Chemistry.attempted + stats.Mathematics.attempted;
+      const totalCorrect = stats.Physics.correct + stats.Chemistry.correct + stats.Mathematics.correct;
+      const totalIncorrect = stats.Physics.incorrect + stats.Chemistry.incorrect + stats.Mathematics.incorrect;
+      const totalSkipped = Math.max(0, 75 - totalAttempted);
+      const totalMarks = stats.Physics.marks + stats.Chemistry.marks + stats.Mathematics.marks;
+
+      document.getElementById('auto-submit-badge').classList.toggle('hidden', !isAutoSubmit || isSample);
+      document.getElementById('sample-report-badge').classList.toggle('hidden', !isSample);
+
+      document.getElementById('result-total-score').textContent = totalMarks;
+      document.getElementById('res-total-attempted').textContent = `${totalAttempted} / 75`;
+      document.getElementById('res-total-correct').textContent = totalCorrect;
+      document.getElementById('res-total-incorrect').textContent = totalIncorrect;
+      document.getElementById('res-total-skipped').textContent = totalSkipped;
+
+      document.getElementById('subject-breakdown-body').innerHTML = ['Physics', 'Chemistry', 'Mathematics'].map(subjName => {
+        const s = stats[subjName];
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-semibold text-slate-800">${subjName}</td>
+            <td class="px-4 py-3 text-center">${s.attempted}</td>
+            <td class="px-4 py-3 text-center font-semibold text-emerald-600">${s.correct}</td>
+            <td class="px-4 py-3 text-center font-semibold text-rose-600">${s.incorrect}</td>
+            <td class="px-4 py-3 text-center text-slate-500">${s.skipped}</td>
+            <td class="px-4 py-3 text-right font-bold text-slate-900">${s.marks}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderTopicAnalysis('All');
+      renderVideoGrid('Physics');
+
+      document.getElementById('exam-container').classList.add('hidden');
+      document.getElementById('header-submit-btn').classList.add('hidden');
+      document.getElementById('sample-report-btn').classList.add('hidden');
+      document.getElementById('results-container').classList.remove('hidden');
+    }
+
+    function openSampleReport() {
+      const sampleResponses = {};
+      QUESTIONS.forEach(q => {
+        if (q.id % 5 === 0) sampleResponses[q.id] = ANSWER_KEY[q.id];
+        else if (q.id % 9 === 0 && q.type === 'mcq') sampleResponses[q.id] = '1';
+      });
+      // Enforce 5 per subject for sample
+      ['Physics', 'Chemistry', 'Mathematics'].forEach(subj => {
+        const numIds = QUESTIONS.filter(q => q.subject === subj && q.type === 'numerical').map(q => q.id);
+        numIds.slice(5).forEach(id => delete sampleResponses[id]);
+      });
+      const prev = state.responses;
+      state.responses = sampleResponses;
+      submitTest(false, true);
+      state.responses = prev;
+    }
+
+    function renderTopicAnalysis(filterSubject) {
+      document.querySelectorAll('.tfilter-btn').forEach(btn => {
+        btn.className = btn.dataset.tfilter === filterSubject
+          ? 'tfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer'
+          : 'tfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer';
+      });
+
+      const map = new Map();
+      QUESTIONS.forEach(q => {
+        if (filterSubject !== 'All' && q.subject !== filterSubject) return;
+        const topic = TOPICS[q.id] || 'General';
+        if (!map.has(topic)) map.set(topic, { topic, subject: q.subject, correct: 0, incorrect: 0, skipped: 0, qIds: [] });
+        const entry = map.get(topic);
+        entry.qIds.push(q.id);
+        const ev = state.lastEvaluations[q.id] || 'skipped';
+        entry[ev]++;
+      });
+
+      const rows = Array.from(map.values()).sort((a, b) => b.incorrect - a.incorrect || a.correct - b.correct);
+      document.getElementById('topic-analysis-grid').innerHTML = rows.map(r => {
+        const attempted = r.correct + r.incorrect;
+        const acc = attempted > 0 ? Math.round((r.correct / attempted) * 100) : 0;
+        const tag = r.incorrect > 0 ? 'Weak / Needs Review' : (r.correct > 0 ? 'Strong' : 'Unpracticed');
+        const tagColor = r.incorrect > 0 ? 'bg-rose-100 text-rose-700' : (r.correct > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600');
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="font-bold text-sm text-slate-800">${r.topic} <span class="text-[11px] font-normal text-slate-500">(${r.subject})</span></div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tagColor}">${tag}</span>
+            </div>
+            <div class="flex items-center space-x-3 text-xs mb-2">
+              <span class="text-emerald-700 font-semibold">✓ ${r.correct}</span>
+              <span class="text-rose-700 font-semibold">✕ ${r.incorrect}</span>
+              <span class="text-slate-500">− ${r.skipped}</span>
+              <span class="text-slate-700 ml-auto font-mono">Acc: ${acc}%</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${r.qIds.map(id => `<button onclick="openVideoModal(${id})" class="text-[11px] bg-white hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200 px-2 py-0.5 rounded cursor-pointer transition">▶ Q${id}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderVideoGrid(subject) {
+      document.querySelectorAll('.vsubj-btn').forEach(btn => {
+        btn.className = btn.dataset.vsubj === subject
+          ? 'vsubj-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer'
+          : 'vsubj-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer';
+      });
+      const list = QUESTIONS.filter(q => q.subject === subject);
+      document.getElementById('video-solutions-grid').innerHTML = list.map(q => {
+        const ev = state.lastEvaluations[q.id] || 'skipped';
+        const dot = ev === 'correct' ? 'bg-emerald-500' : (ev === 'incorrect' ? 'bg-rose-500' : 'bg-slate-400');
+        return `
+          <button onclick="openVideoModal(${q.id})" class="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-left transition cursor-pointer">
+            <span class="text-xs font-bold text-slate-800">▶ Q${q.id}</span>
+            <span class="w-2.5 h-2.5 rounded-full ${dot}"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // AI Video Solution Slides & Voiceover
+    function getVideoSlides(qId) {
+      const q = QUESTIONS.find(item => item.id === qId) || QUESTIONS[0];
+      const topic = TOPICS[qId] || 'Concept';
+      return [
+        { heading: `Step 1: Problem Setup (Q${qId})`, lines: [`Subject: ${q.subject} • Topic: ${topic}`, `Type: ${q.type === 'mcq' ? 'Single Choice MCQ' : 'Numerical Value'}`, 'Identify given quantities, laws, and constraints.'], speech: `Question ${qId} is from ${q.subject} under ${topic}. Start by listing the given parameters and checking units.` },
+        { heading: 'Step 2: Core Principle & Equations', lines: ['Apply the governing formula / conservation law / theorem.', 'Substitute values carefully without rounding early.', 'Watch for edge cases, signs, and domain limits.'], speech: `Next, apply the core ${topic} principle and substitute the given values carefully.` },
+        { heading: 'Step 3: Final Verification', lines: ['Cross-check dimensions and physical/mathematical validity.', 'Confirm rounding or principal-value conditions.', 'Review your attempt status in the diagnostics panel.'], speech: `Finally, verify dimensions and boundary conditions before concluding your review.` }
+      ];
+    }
+
+    function openVideoModal(qId) {
+      state.videoQId = qId;
+      state.videoStep = 0;
+      const q = QUESTIONS.find(item => item.id === qId);
+      document.getElementById('video-modal-title').textContent = `Q${qId} • AI Video Solution`;
+      document.getElementById('video-modal-topic').textContent = TOPICS[qId] || q.subject;
+      const modal = document.getElementById('video-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      drawVideoSlide();
+      playVideo();
+    }
+
+    function closeVideoModal() {
+      stopVideo();
+      const modal = document.getElementById('video-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function drawVideoSlide() {
+      const slides = getVideoSlides(state.videoQId);
+      const slide = slides[state.videoStep] || slides[0];
+      const canvas = document.getElementById('whiteboard-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.clientWidth || 640;
+      canvas.height = canvas.clientHeight || 280;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillText(slide.heading, 28, 48);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '15px Inter, sans-serif';
+      slide.lines.forEach((line, idx) => {
+        ctx.fillText(`• ${line}`, 36, 92 + idx * 38);
+      });
+
+      document.getElementById('video-step-label').textContent = `Step ${state.videoStep + 1} / ${slides.length}`;
+      const scrubber = document.getElementById('video-scrubber');
+      scrubber.max = slides.length - 1;
+      scrubber.value = state.videoStep;
+      document.getElementById('video-transcript').textContent = slide.speech;
+    }
+
+    function speakText(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 1.0;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (_) {}
+    }
+
+    function playVideo() {
+      stopVideo();
+      state.videoPlaying = true;
+      document.getElementById('video-play-btn').textContent = 'Pause';
+      const slides = getVideoSlides(state.videoQId);
+      speakText(slides[state.videoStep].speech);
+
+      state.videoTimer = setInterval(() => {
+        if (state.videoStep < slides.length - 1) {
+          state.videoStep++;
+          drawVideoSlide();
+          speakText(slides[state.videoStep].speech);
+        } else {
+          stopVideo();
+        }
+      }, 4500);
+    }
+
+    function stopVideo() {
+      state.videoPlaying = false;
+      document.getElementById('video-play-btn').textContent = 'Play';
+      clearInterval(state.videoTimer);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+    }
+
+    function toggleVideoPlay() {
+      if (state.videoPlaying) stopVideo();
+      else playVideo();
+    }
+
+    function stepVideoSlide(delta) {
+      const slides = getVideoSlides(state.videoQId);
+      state.videoStep = Math.max(0, Math.min(slides.length - 1, state.videoStep + delta));
+      drawVideoSlide();
+      if (state.videoPlaying) speakText(slides[state.videoStep].speech);
+    }
+
+    function jumpVideoSlide(idx) {
+      const slides = getVideoSlides(state.videoQId);
+      state.videoStep = Math.max(0, Math.min(slides.length - 1, idx));
+      drawVideoSlide();
+      if (state.videoPlaying) speakText(slides[state.videoStep].speech);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      goToQuestion(0);
+      startTimer();
+    });
+  </script>
+</body>
+</html>
